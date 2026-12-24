@@ -79,13 +79,39 @@
           <span class="step-num">4</span>
           <span class="step-label">So sánh &amp; tự sửa</span>
         </div>
-        <div class="journey-topic">
-          <label for="topic-select">Chủ đề:</label>
-          <select id="topic-select">
-            <option value="hcm">Tư tưởng HCM — Đại đoàn kết toàn dân tộc</option>
-            <option value="supply-demand">Kinh tế vi mô — Cung và Cầu</option>
-            <option value="custom">Tự nhập chủ đề của bạn...</option>
-          </select>
+        <div class="journey-selectors">
+          <div class="selector-group">
+            <label for="grade-select">Lớp / Độ tuổi:</label>
+            <select id="grade-select">
+              <option value="grade-1-5">Lớp 1–5 (6–11 tuổi)</option>
+              <option value="grade-6" selected>Lớp 6 (11–12 tuổi)</option>
+              <option value="grade-7">Lớp 7 (12–13 tuổi)</option>
+              <option value="grade-8-9">Lớp 8–9 (13–15 tuổi)</option>
+              <option value="grade-10-12">THPT (15–18 tuổi)</option>
+              <option value="uni">Sinh viên / Người lớn</option>
+            </select>
+          </div>
+          <div class="selector-group">
+            <label for="topic-select">Môn học:</label>
+            <select id="topic-select">
+              <option value="nguvan6-demen" selected>Ngữ văn 6 — Bài học đường đời đầu tiên</option>
+              <option value="nguvan6-batnat">Ngữ văn 6 — Bài thơ “Bắt nạt”</option>
+              <option value="hcm">Tư tưởng HCM — Đại đoàn kết toàn dân tộc</option>
+              <option value="supply-demand">Kinh tế vi mô — Cung và Cầu</option>
+              <option value="custom">Tự nhập môn học / chủ đề...</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Parent guidance banner for Grade 7 and below -->
+    <div class="parent-advice-banner" id="parent-advice-banner" role="note">
+      <div class="parent-advice-inner">
+        <span class="parent-icon" aria-hidden="true">👨‍👩‍👧</span>
+        <div class="parent-advice-text">
+          <strong>Lời khuyên dành cho phụ huynh &amp; học sinh (từ lớp 7 trở xuống):</strong>
+          <span id="parent-advice-msg">Nên có sự đồng hành, trợ giúp của bố mẹ hoặc người lớn khi trả lời AI hỏi ngược và trước khi bật camera/micro trên Gương. Nội dung demo tham khảo từ SGK <a href="https://sachgiaokhoa.io.vn/sgk/ngu-van-6-tap-mot/" target="_blank" rel="noopener noreferrer">Ngữ văn 6, tập một — Kết nối tri thức</a>.</span>
         </div>
       </div>
     </div>
@@ -113,7 +139,7 @@
 
             <div class="socratic-banner">
               <span class="banner-icon">💡</span>
-              <p>AI <strong>không đưa đáp án vội</strong> mà sẽ hỏi ngược, đổi giả thiết để bạn tự diễn đạt bằng lời của mình và nhận ra chỗ mình còn mơ hồ.</p>
+              <p>AI <strong>chấm % mức độ sát đáp án chuẩn</strong> sau mỗi lần trả lời. Khi câu trả lời <strong>gần chuẩn xác (≥ 70%)</strong>, bạn có thể chọn <strong>dừng lại để xem đáp án</strong> hoặc <strong>tiếp tục hỏi ngược</strong> để đạt 100%.</p>
             </div>
 
             <div class="chat-messages" id="chat-messages" role="log" aria-live="polite">
@@ -158,12 +184,25 @@
                 <h3>Bản đồ hiểu bài</h3>
                 <span class="pill-subtle" id="mastery-summary">0 / 4 ý lõi</span>
               </div>
-              <div class="progress-track">
+              <div class="accuracy-summary-box">
+                <div class="accuracy-summary-top">
+                  <span>Độ đúng với đáp án chuẩn</span>
+                  <strong id="accuracy-score-val">0%</strong>
+                </div>
+                <div class="progress-track accuracy-track">
+                  <div class="progress-fill accuracy-fill" id="accuracy-bar-fill" style="width: 0%"></div>
+                </div>
+                <div class="accuracy-summary-sub" id="accuracy-status-label">Hãy trả lời câu hỏi đầu tiên để AI đo % độ chính xác.</div>
+              </div>
+              <div class="progress-track" hidden>
                 <div class="progress-fill" id="mastery-progress" style="width: 0%"></div>
               </div>
               <ul class="concept-list" id="concept-list">
                 <!-- Populated by JS -->
               </ul>
+              <button type="button" class="btn btn-secondary btn-sm btn-full show-answer-side-btn" id="side-stop-answer-btn">
+                Dừng lại &amp; xem đáp án chuẩn
+              </button>
             </div>
 
             <div class="card gap-card" id="detected-gaps-card">
@@ -208,7 +247,15 @@
             <!-- Focus prompt carried over from Socratic AI -->
             <div class="focus-prompt" id="mirror-focus-prompt">
               <div class="focus-badge">Đề bài nói lại</div>
-              <p id="mirror-prompt-text">Hãy tự giải thích bằng lời của bạn: <strong>“Đại đoàn kết toàn dân tộc” khác gì với “thỏa hiệp một chiều”, và ai giữ vai trò nòng cốt?</strong></p>
+              <div class="focus-prompt-content">
+                <p id="mirror-prompt-text">Hãy tự kể và giải thích bằng lời của bạn: <strong>Vì sao Dế Mèn phải ân hận sau cái chết của Dế Choắt, và bài học đường đời đầu tiên em rút ra là gì?</strong></p>
+                <button type="button" class="text-link ref-answer-toggle" id="toggle-ref-answer-btn">Xem đáp án chuẩn trước khi nói ▾</button>
+              </div>
+            </div>
+
+            <div class="reference-answer-drawer" id="mirror-reference-answer" hidden>
+              <strong>Đáp án chuẩn tham khảo (dùng để AI đối chiếu theo ngữ nghĩa — bạn được tự diễn đạt bằng lời riêng):</strong>
+              <p id="mirror-ref-answer-text"></p>
             </div>
 
             <!-- Mirror Stage -->
@@ -272,20 +319,31 @@
                   <span class="btn-dot"></span>
                   <span id="record-btn-label">Bắt đầu nói lại</span>
                 </button>
+                <button class="btn btn-primary" id="submit-ai-grade-btn" hidden>
+                  Nộp bài để AI chấm (Gemini 2.5)
+                </button>
                 <button class="btn btn-secondary btn-sm" id="simulate-attempt2-btn" hidden>
                   Mô phỏng lần nói 2 (Đã cải thiện)
                 </button>
               </div>
               <div class="control-group-right">
+                <a class="btn btn-ghost btn-sm" id="download-mirror-video-btn" download="lumix-mirror-recording.webm" hidden>
+                  Tải video gương
+                </a>
                 <span class="privacy-note">🔒 Chỉ bạn xem được</span>
                 <button class="btn btn-ghost btn-sm" id="delete-recording-btn" hidden>Xóa bản ghi</button>
               </div>
             </div>
 
+            <div class="ai-submit-hint" id="ai-submit-hint">
+              <span>Quy trình: Bật gương → Nói lại kiến thức → Dừng ghi → Nhấn <strong>“Nộp bài để AI chấm”</strong> (Gemini 2.5 Flash phân tích ngữ nghĩa &amp; chấm thang 10).</span>
+              <button type="button" class="text-link" id="open-ai-config-inline">Cấu hình Gemini API</button>
+            </div>
+
             <!-- Live / Reviewed Transcript -->
             <div class="transcript-box">
               <div class="transcript-header">
-                <h4>Bản ghi lời nói (đánh dấu chỗ ậm ừ &amp; ngắt nghỉ)</h4>
+                <h4>Bản ghi lời nói trực tiếp (nhận diện tạm khi nói · tách biệt với bản ghi âm gốc)</h4>
                 <div class="legend">
                   <span class="legend-item"><mark class="filler-mark">ừm/à</mark> ậm ừ</span>
                   <span class="legend-item"><span class="pause-mark">[2.4s]</span> ngắt nghỉ</span>
@@ -390,6 +448,197 @@
             </div>
           </aside>
         </div>
+
+        <!-- ==================== GEMINI 2.5 FLASH EVALUATION RESULTS ==================== -->
+        <section class="ai-eval-section" id="ai-evaluation-section" hidden>
+          <!-- Loading state -->
+          <div class="card ai-loading-card" id="ai-loading-state" hidden>
+            <div class="ai-spinner" aria-hidden="true"></div>
+            <div>
+              <h3>Gemini 2.5 Flash đang nghe và phân tích bài nói của bạn...</h3>
+              <p class="muted-text">Đang nhận diện tiếng Việt, đối chiếu ngữ nghĩa với đáp án chuẩn và chấm theo rubric thang 10. Vui lòng đợi trong giây lát.</p>
+            </div>
+          </div>
+
+          <!-- Error / Missing config state -->
+          <div class="card ai-error-card" id="ai-error-state" hidden>
+            <div class="ai-error-icon" aria-hidden="true">!</div>
+            <div class="ai-error-content">
+              <h3 id="ai-error-title">Chưa thể kết nối AI chấm điểm</h3>
+              <p id="ai-error-message"></p>
+              <div class="ai-error-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="error-open-settings-btn">Cấu hình API Key / Proxy</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="error-retry-submit-btn">Thử nộp lại</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Full Results Container -->
+          <div class="ai-results-grid" id="ai-results-container" hidden>
+            <!-- A. Overall Score & Rubric -->
+            <div class="card eval-score-card">
+              <div class="card-header">
+                <div>
+                  <div class="eyebrow">A. Điểm tổng thể · Gemini 2.5 Flash</div>
+                  <h3 class="card-title">Kết quả đánh giá — Lần <span id="eval-attempt-num">1</span></h3>
+                </div>
+                <span class="pill-teal" id="eval-timestamp-pill">—</span>
+              </div>
+
+              <div class="eval-score-hero">
+                <div class="score-circle">
+                  <span class="score-big" id="eval-overall-score">—</span>
+                  <span class="score-denom">/ 10</span>
+                </div>
+                <div class="score-summary-col">
+                  <div class="score-pct-row">
+                    <span>Mức độ hiểu bài:</span>
+                    <strong id="eval-understanding-pct">—%</strong>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" id="eval-understanding-bar" style="width: 0%"></div>
+                  </div>
+                  <p class="eval-summary-text" id="eval-summary-text"></p>
+                </div>
+              </div>
+
+              <div class="rubric-grid" id="eval-rubric-grid">
+                <div class="rubric-item">
+                  <div class="rubric-top">
+                    <span>Độ chính xác kiến thức</span>
+                    <strong id="rubric-accuracy-val">— / 4</strong>
+                  </div>
+                  <div class="progress-track"><div class="progress-fill" id="rubric-accuracy-bar" style="width:0%"></div></div>
+                </div>
+                <div class="rubric-item">
+                  <div class="rubric-top">
+                    <span>Đầy đủ các ý chính</span>
+                    <strong id="rubric-completeness-val">— / 3</strong>
+                  </div>
+                  <div class="progress-track"><div class="progress-fill" id="rubric-completeness-bar" style="width:0%"></div></div>
+                </div>
+                <div class="rubric-item">
+                  <div class="rubric-top">
+                    <span>Giải thích &amp; làm rõ</span>
+                    <strong id="rubric-explanation-val">— / 2</strong>
+                  </div>
+                  <div class="progress-track"><div class="progress-fill" id="rubric-explanation-bar" style="width:0%"></div></div>
+                </div>
+                <div class="rubric-item">
+                  <div class="rubric-top">
+                    <span>Liên kết &amp; tổ chức ý</span>
+                    <strong id="rubric-structure-val">— / 1</strong>
+                  </div>
+                  <div class="progress-track"><div class="progress-fill" id="rubric-structure-bar" style="width:0%"></div></div>
+                </div>
+              </div>
+
+              <details class="score-notes">
+                <summary>Vì sao được điểm này?</summary>
+                <ul id="eval-score-notes"></ul>
+              </details>
+
+              <div class="eval-actions-bar">
+                <button type="button" class="btn btn-teal" id="retry-improve-btn">Nói lại để cải thiện</button>
+                <button type="button" class="btn btn-secondary" id="review-results-btn">Xem lại kết quả</button>
+              </div>
+            </div>
+
+            <!-- B. AI Speech Transcript -->
+            <div class="card">
+              <div class="panel-header">
+                <h3>B. Bản ghi lời nói (AI nhận diện từ bản ghi âm)</h3>
+                <span class="pill-subtle">Phân biệt với âm thanh gốc</span>
+              </div>
+              <div class="eval-transcript-paragraphs" id="eval-transcript-paragraphs"></div>
+            </div>
+
+            <!-- C. 3-Column Comparison Table -->
+            <div class="card eval-table-card">
+              <div class="panel-header">
+                <h3>C. Đối chiếu với đáp án chuẩn (Hiểu ngữ nghĩa)</h3>
+                <div class="status-legend">
+                  <span class="status-badge status-full">Đúng</span>
+                  <span class="status-badge status-partial">Chưa đầy đủ</span>
+                  <span class="status-badge status-wrong">Sai kiến thức</span>
+                  <span class="status-badge status-missing">Chưa đề cập</span>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table class="comparison-table">
+                  <thead>
+                    <tr>
+                      <th>Ý kiến thức trong đáp án chuẩn</th>
+                      <th>Nội dung bạn đã trình bày</th>
+                      <th>Đánh giá</th>
+                    </tr>
+                  </thead>
+                  <tbody id="eval-comparison-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- D. Feedback & Improvement Suggestions -->
+            <div class="card">
+              <div class="panel-header">
+                <h3>D. Nhận xét và gợi ý cải thiện</h3>
+                <span class="pill-subtle">Rubric 4 · 3 · 2 · 1</span>
+              </div>
+              <div class="feedback-grid">
+                <div class="feedback-box fb-good">
+                  <h4>Bạn đã hiểu tốt</h4>
+                  <ul id="fb-strengths-list"></ul>
+                </div>
+                <div class="feedback-box fb-warn">
+                  <h4>Nội dung còn thiếu</h4>
+                  <ul id="fb-missing-list"></ul>
+                </div>
+                <div class="feedback-box fb-wrong">
+                  <h4>Kiến thức hiểu chưa đúng</h4>
+                  <ul id="fb-misconceptions-list"></ul>
+                </div>
+                <div class="feedback-box fb-tip">
+                  <h4>Cần bổ sung để điểm cao hơn</h4>
+                  <ul id="fb-suggestions-list"></ul>
+                </div>
+              </div>
+              <div class="model-answer-card sample-answer-box">
+                <strong>Câu trả lời mẫu ngắn gọn để tham khảo:</strong>
+                <p id="fb-sample-answer"></p>
+              </div>
+            </div>
+
+            <!-- Progress comparison across attempts -->
+            <div class="card progress-compare-card" id="progress-comparison-card" hidden>
+              <div class="panel-header">
+                <h3>So sánh tiến bộ giữa các lần nói</h3>
+                <span class="pill-teal" id="prog-delta-badge">—</span>
+              </div>
+              <div class="prog-score-row">
+                <div class="prog-score-box">
+                  <span>Điểm lần trước</span>
+                  <strong id="prog-prev-score">—</strong>
+                </div>
+                <div class="prog-arrow">→</div>
+                <div class="prog-score-box current">
+                  <span>Điểm lần hiện tại</span>
+                  <strong id="prog-cur-score">—</strong>
+                </div>
+              </div>
+              <div class="feedback-grid prog-details-grid">
+                <div class="feedback-box fb-good">
+                  <h4>Ý kiến thức đã cải thiện</h4>
+                  <ul id="prog-improved-list"></ul>
+                </div>
+                <div class="feedback-box fb-warn">
+                  <h4>Ý vẫn còn thiếu</h4>
+                  <ul id="prog-still-missing-list"></ul>
+                </div>
+              </div>
+              <p class="prog-summary-note" id="prog-summary-note"></p>
+            </div>
+          </div>
+        </section>
       </section>
     </main>
   </div>
@@ -484,13 +733,18 @@
       </div>
       <div class="modal-body">
         <div class="info-box">
-          <strong>Chế độ Socratic nội bộ đang bật</strong>
-          <p>Ứng dụng chạy mượt ngay lập tức mà không cần khóa API. Mọi dữ liệu camera, micro và bản ghi chỉ nằm trên trình duyệt của bạn.</p>
+          <strong>Tích hợp Google Gemini 2.5 Flash (Bảo mật cho GitHub Pages)</strong>
+          <p>Không bao giờ nhúng API Key vào mã nguồn công khai. Bạn nên dùng đường dẫn <strong>Cloudflare Worker Proxy</strong> (khuyến nghị) hoặc nhập khóa API cá nhân — khóa chỉ lưu tạm trong phiên (<code>sessionStorage</code>) và tự xóa khi đóng tab.</p>
         </div>
         <label class="field-label">
-          <span>Khóa API Gemini (tùy chọn, dùng cho chủ đề mở)</span>
-          <input type="password" id="gemini-api-key" placeholder="AIza... (không bắt buộc, lưu tạm trong phiên)" />
+          <span>URL Backend / Cloudflare Worker Proxy (Khuyến nghị)</span>
+          <input type="url" id="ai-proxy-url" placeholder="https://lumix-gemini-proxy.<ten-ban>.workers.dev" />
         </label>
+        <label class="field-label">
+          <span>Khóa API Gemini (chỉ lưu tạm trong phiên thử nghiệm)</span>
+          <input type="password" id="gemini-api-key" placeholder="AIza... (không lưu vào source code hay GitHub)" />
+        </label>
+        <div class="settings-status-line" id="ai-config-status">Trạng thái: Chưa cấu hình Gemini API</div>
         <div class="privacy-controls">
           <button class="btn btn-secondary btn-sm" id="clear-all-data-btn">Xóa toàn bộ dữ liệu &amp; lịch sử trên máy</button>
         </div>
@@ -501,6 +755,7 @@
     </div>
   </div>
 
+  <script src="ai-engine.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
